@@ -3,7 +3,7 @@ from utils import generate_color
 
 class Visualizer:
       
-    def draw(self, frame, tracked_detections,trajectory, speed_estimator, counter, zone_monitor):
+    def draw(self, frame, tracked_detections,trajectory, speed_estimator, counter, zone_monitor, dwell,direction_manager):
 
         cv2.line(
                 frame,
@@ -49,8 +49,12 @@ class Visualizer:
 
             if class_id != 0:
                 continue
+            
+            if dwell.has_alert(tracker_id):
 
-            color = generate_color(int(tracker_id))
+                color = (0,0,255)
+            else:
+                color = generate_color(int(tracker_id))
             x1, y1, x2, y2 = map(int, xyxy)
             center = ((x1 + x2) // 2, (y1 + y2) // 2)
 
@@ -87,6 +91,8 @@ class Visualizer:
             if inside:
                 label += " | ALERT"
 
+            direction = direction_manager.get_direction(tracker_id)
+            label += f" | {direction}"
 
         cv2.putText(
                 frame,

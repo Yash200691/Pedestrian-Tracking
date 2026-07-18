@@ -9,15 +9,22 @@ from trajectory import TrajectoryManager
 from speed import SpeedEstimator
 from counter import PedestrianCounter
 from zone import ZoneMonitor
+from dwell import DwellTimeMonitor
+from direction import DirectionManager
 
 video_path = "input/sample2.mov"
 detector = PedestrianDetector()
 tracker = PedestrianTracker()
 trajectory = TrajectoryManager()
+direction = DirectionManager(trajectory)
 speed_estimator = SpeedEstimator(trajectory)
 counter = PedestrianCounter(trajectory, line_start=(100, 250), line_end=(700, 250))
 zone_monitor = ZoneMonitor()
 visualizer = Visualizer()
+dwell = DwellTimeMonitor(
+    zone_monitor,
+    threshold=10
+)
 
 cap = cv2.VideoCapture(video_path)
 
@@ -92,8 +99,12 @@ while True:
 
         counter.update(tracker_id)
         heatmap.update(center)
+        dwell.update(
+            tracker_id,
+            center
+        )
 
-    frame = visualizer.draw(frame, tracked, trajectory, speed_estimator, counter, zone_monitor)
+    frame = visualizer.draw(frame, tracked, trajectory, speed_estimator, counter, zone_monitor, dwell,direction)
 
     heat = heatmap.render()
 
